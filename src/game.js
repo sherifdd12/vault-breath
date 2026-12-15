@@ -252,7 +252,7 @@ async function begin(useKeyboard) {
     }
   }
   phase = 'calibrate';
-  calib = { start: null, pulses: [], needS: keyboardMode ? 12 : 30 };
+  calib = { locked: false, done: 0, lastT: null, pulses: [], needS: keyboardMode ? 12 : 30 };
   lastT = now();
   requestAnimationFrame(loop);
 }
@@ -271,18 +271,21 @@ function loop() {
 
 function calibrate(t) {
   // Wait for a clean signal before the clock starts.
+  // A brief signal drop pauses the countdown instead of restarting it.
+  const dt = t - (calib.lastT ?? t);
+  calib.lastT = t;
   if (sig.quality !== 'ok' || sig.breath.length < 20) {
     $('cue').textContent = 'Calibrating';
     $('sub').textContent = sig.hint || 'Sit still, face the camera, and breathe normally.';
-    calib.start = null;
     return;
   }
-  if (calib.start == null) { calib.start = t; calib.pulses = []; log('Signal locked. Reading your calm baseline.'); }
+  if (!calib.locked) { calib.locked = true; calib.done = 0; log('Signal locked. Reading your calm baseline.'); }
+  calib.done += Math.min(dt, 0.1);
   if (sig.pulse != null && t - sig.pulseAt < 3) calib.pulses.push(sig.pulse);
-  const left = Math.max(0, calib.needS - (t - calib.start));
+  const left = Math.max(0, calib.needS - calib.done);
   $('cue').textContent = `Calibrating ${Math.ceil(left)}s`;
   $('sub').textContent = 'Breathe with the ring: in as it opens, out as it closes. This is your calm baseline.';
-  $('tum-fill').style.width = `${(100 * (t - calib.start)) / calib.needS}%`;
+  $('tum-fill').style.width = `${(100 * calib.done) / calib.needS}%`;
   if (left > 0) return;
 
   const baseline = L.median(calib.pulses.slice(Math.floor(calib.pulses.length / 3)));
