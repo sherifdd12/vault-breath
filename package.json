@@ -1,0 +1,19 @@
+{
+  "name": "vault-breath",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A safecracking game you play with your breathing and pulse, using the Presage SmartSpectra SDK.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/game.js --bundle --outfile=dist/game.bundle.js --platform=browser --format=iife --log-level=warning",
+    "start": "npm run build && electron ."
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "latest"
+  },
+  "devDependencies": {
+    "electron": "43.8.1",
+    "esbuild": "^0.25.0"
+  }
+}

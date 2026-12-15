@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; media-src blob:; img-src 'self' data:;">
+  <title>Vault Breath</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Intro and consent -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <h1>Vault Breath</h1>
+      <p class="tag">A safecracking game you play with your breath and your nerve.</p>
+      <ol class="how">
+        <li><b>Breathe with the dial.</b> When the ring opens, breathe in. When it closes, breathe out. Matching it turns the tumbler.</li>
+        <li><b>Keep your pulse down.</b> The guard's suspicion rises when your pulse climbs above your own calm baseline.</li>
+        <li><b>Open three tumblers</b> before suspicion hits 100%.</li>
+      </ol>
+      <div class="consent">
+        <b>Camera and data.</b> Your camera is used only while you play, to estimate breathing and pulse with the
+        Presage SmartSpectra SDK. Vault Breath saves no video and no vitals: everything stays in this window and is
+        gone when you close it. This is a game, not a medical tool, and its numbers are not health advice.
+      </div>
+      <label class="agree"><input type="checkbox" id="agree"> I understand and want to use my camera.</label>
+      <div class="row">
+        <button id="btn-play" disabled>Start</button>
+        <button id="btn-keys" class="ghost" title="Play without a camera: hold Space to breathe in">Play with keyboard</button>
+      </div>
+      <p id="key-missing" class="warn" hidden>No Presage API key found. Put it in the .env file, or play with the keyboard.</p>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section id="screen-game" class="screen" hidden>
+    <header class="hud">
+      <div class="hud-block">
+        <div class="hud-label">Tumblers</div>
+        <div class="pips"><span class="pip" id="pip-0"></span><span class="pip" id="pip-1"></span><span class="pip" id="pip-2"></span></div>
+      </div>
+      <div class="hud-block grow">
+        <div class="hud-label">Guard suspicion</div>
+        <div class="bar"><div id="sus-fill" class="bar-fill sus"></div></div>
+      </div>
+      <div class="hud-block vitals">
+        <div><span class="hud-label">Pulse</span> <b id="v-pulse">—</b> <small>bpm</small> <small id="v-base" class="muted"></small></div>
+        <div><span class="hud-label">Breaths</span> <b id="v-br">—</b> <small>/min</small></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="cam-wrap">
+        <video id="cam" autoplay playsinline muted></video>
+        <div id="cam-hint" class="cam-hint">Starting camera…</div>
+      </div>
+
+      <div class="vault">
+        <canvas id="dial" width="560" height="560"></canvas>
+        <div id="cue" class="cue">Calibrating</div>
+        <div id="sub" class="sub">Sit still and breathe normally while the vault reads you.</div>
+      </div>
+
+      <div class="side">
+        <div class="hud-label">Your breath vs. the dial</div>
+        <canvas id="trace" width="360" height="160"></canvas>
+        <div class="hud-label">Tumbler progress</div>
+        <div class="bar"><div id="tum-fill" class="bar-fill tum"></div></div>
+        <div id="log" class="log"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- End -->
+  <section id="screen-end" class="screen" hidden>
+    <div class="card">
+      <h1 id="end-title">Vault open</h1>
+      <p id="end-text" class="tag"></p>
+      <div id="end-stats" class="stats"></div>
+      <div class="row"><button id="btn-again">Play again</button></div>
+    </div>
+  </section>
+
+  <script src="./dist/game.bundle.js"></script>
+</body>
+</html>
