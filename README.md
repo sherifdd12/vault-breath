@@ -16,6 +16,12 @@ Built with the [Presage SmartSpectra SDK](https://github.com/Presage-Security/Sm
 | Pulse rate | Compared with your own baseline from the first 30 seconds. Beats above it raise the guard's suspicion. |
 | Breathing rate | Shown on the HUD. |
 
+## Demo video
+
+[Watch the demo (MP4, 1:48)](docs/vault-breath-demo.mp4). It is an **autoplay demo with no camera**:
+a script breathes along with the dial and the pulse is simulated, and the screen says so throughout.
+In the real game both signals come live from the webcam.
+
 ## How the breathing match works
 
 The camera pipeline adds a short delay, and some setups report the breathing trace upside down. So the game:
