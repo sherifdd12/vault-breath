@@ -7,6 +7,8 @@ const L = require('./logic');
 const params = new URLSearchParams(location.search);
 const API_KEY = params.get('key') || '';
 let keyboardMode = params.get('mode') === 'keyboard';
+// Recording aid: in keyboard mode, a script presses "Space" in time with the dial.
+const AUTOPLAY = params.get('auto') === '1';
 
 const $ = (id) => document.getElementById(id);
 const now = () => performance.now() / 1000;
@@ -139,11 +141,18 @@ const kb = { down: false, level: 0, stress: 0 };
 function startKeyboard() {
   $('cam-hint').textContent = 'Keyboard mode: hold Space to breathe in, release to breathe out. Pulse is simulated.';
   $('cam').hidden = true;
+  const banner = document.createElement('div');
+  banner.className = 'sim-banner';
+  banner.textContent = AUTOPLAY
+    ? 'AUTOPLAY DEMO: no camera. A script breathes along with the dial, and the pulse is SIMULATED.'
+    : 'KEYBOARD MODE: no camera. Breathing comes from the Space bar and the pulse is SIMULATED.';
+  $('screen-game').prepend(banner);
   addEventListener('keydown', (e) => { if (e.code === 'Space') { kb.down = true; e.preventDefault(); } });
   addEventListener('keyup', (e) => { if (e.code === 'Space') kb.down = false; });
   sig.quality = 'ok';
   setInterval(() => {
     const t = now();
+    if (AUTOPLAY) kb.down = L.guide(t - 0.6) > 0.5; // a scripted player with a little reaction delay
     kb.level += ((kb.down ? 1 : 0) - kb.level) * 0.12;
     pushBreath(kb.level + (Math.random() - 0.5) * 0.03, t);
     kb.stress *= 0.985;
@@ -315,7 +324,7 @@ function play(t, dt) {
     nextEventAt = t + 22 + Math.random() * 12;
     scareSound(ev.kind);
     log(ev.text, 'alarm');
-    if (keyboardMode) kb.stress += 14;
+    if (keyboardMode) kb.stress += 10;
     document.body.classList.remove('flash');
     void document.body.offsetWidth;
     document.body.classList.add('flash');

@@ -58,5 +58,7 @@ h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: .02em; color: var(--brass
 .log p.alarm { color: var(--alarm); }
 .log p.good { color: var(--calm); }
 .stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+.sim-banner { background: #3a2a0a; color: #f3d48a; text-align: center; font-weight: 700; letter-spacing: .04em;
+  padding: 6px 12px; border-bottom: 1px solid var(--brass); }
 .flash { animation: flash .6s ease-out; }
 @keyframes flash { from { box-shadow: inset 0 0 0 9999px rgba(229,83,75,.35); } to { box-shadow: inset 0 0 0 9999px rgba(229,83,75,0); } }

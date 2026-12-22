@@ -43,9 +43,51 @@ function createWindow() {
 
   const query = { key: readApiKey() };
   if (process.argv.includes('--keyboard')) query.mode = 'keyboard';
+  if (process.env.VAULT_RECORD) query.auto = '1';
   win.loadFile(path.join(__dirname, 'index.html'), { query });
   if (process.env.VAULT_DEVTOOLS === '1') win.webContents.openDevTools({ mode: 'detach' });
   if (process.env.VAULT_SELFTEST) selfTest(win, process.env.VAULT_SELFTEST);
+  if (process.env.VAULT_RECORD) record(win, process.env.VAULT_RECORD);
+}
+
+// Developer demo recorder (keyboard mode, simulated input). Shows the intro,
+// starts keyboard mode with the page's scripted autoplay, and saves numbered
+// frames until the end screen.
+//   set VAULT_RECORD=frames-folder && npx electron .
+function record(win, outDir) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const FPS = 10;
+  let frame = 0;
+  let busy = false;
+  let endAt = null;
+  let pageClock = null; // page performance.now() at a known wall time
+  const started = Date.now();
+
+  win.webContents.once('did-finish-load', async () => {
+    const p = await win.webContents.executeJavaScript('performance.now()/1000');
+    pageClock = { page: p, wall: Date.now() / 1000 };
+    setTimeout(() => win.webContents.executeJavaScript("document.getElementById('agree').click()"), 3500);
+    setTimeout(() => win.webContents.executeJavaScript("document.getElementById('btn-keys').click()"), 6000);
+  });
+
+  const grab = setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const img = await win.webContents.capturePage();
+      fs.writeFileSync(path.join(outDir, `f${String(frame++).padStart(5, '0')}.png`), img.toPNG());
+      if (endAt == null) {
+        const ended = await win.webContents.executeJavaScript("!document.getElementById('screen-end').hidden");
+        if (ended) endAt = Date.now();
+      }
+      if ((endAt && Date.now() - endAt > 5000) || Date.now() - started > 240000) {
+        clearInterval(grab);
+        fs.writeFileSync(path.join(outDir, 'meta.json'),
+          JSON.stringify({ frames: frame, seconds: (Date.now() - started) / 1000 }));
+        app.quit();
+      }
+    } finally { busy = false; }
+  }, 1000 / FPS);
 }
 
 // Developer self-test (keyboard mode only): breathes along with the dial by
